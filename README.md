@@ -86,11 +86,13 @@ Add your own values:
 ```env
 PORT=5000
 CLIENT_URL=http://localhost:5173
+CLIENT_URLS=http://localhost:5173,http://127.0.0.1:5173
 JWT_SECRET=put-a-long-random-secret-here
 MONGO_URI=mongodb+srv://DATABASE_USER:DATABASE_PASSWORD@YOUR_CLUSTER.mongodb.net/syncbot?retryWrites=true&w=majority
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL=openai/gpt-oss-20b
 OPENROUTER_TICKET_MODEL=openai/gpt-4o-mini
+RESEND_API_KEY=
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
@@ -164,9 +166,9 @@ After the account is created, remove the `STAFF_*` values from `.env`. The passw
 
 SyncBot sends a welcome email to new customers, notifies active admins about registrations, and sends a sign-in alert to the email address of each user who successfully logs in. It also confirms every new ticket to its customer, emails support staff and assigned agents, notifies the other participant on every customer/agent reply, and emails customers when ticket status changes (including resolution and closure). First response and resolution SLA targets send met/breached messages, plus one advance warning near each deadline. The backend checks active ticket deadlines once per minute and saves notification flags so restart/repeated checks do not resend the same SLA event. Internal staff notes stay private and are not emailed to customers.
 
-Email delivery uses SMTP. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in `backend/.env` for a local backend, or in the project-root `.env` for Docker Compose. Use SMTP credentials and a sender address approved by your email provider; keep the password private and out of Git. Port `587` is the default, and port `465` uses a secure SMTP connection.
+Email delivery can use the Resend HTTPS API or SMTP. Railway Free, Trial, and Hobby plans block outbound SMTP, so create a Resend API key and set `RESEND_API_KEY` in the Railway backend service. Verify your sending domain in Resend and set `EMAIL_FROM` to an address on that domain, such as `SyncBot Support <support@your-domain.com>`. Resend's onboarding sender is limited to sending test messages to verified recipients. The backend prefers Resend when `RESEND_API_KEY` is set. Otherwise, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` for local development or a host that allows SMTP. Keep API keys and SMTP passwords private and out of Git.
 
-Without SMTP settings, local development logs a simulation and Docker production logs an error; neither delivers real email. After updating Docker environment values or email code, run `docker compose up -d --build backend` from the project root.
+Without an email provider configured, local development logs a simulation and production logs an error; neither delivers real email. After updating Docker environment values or email code, run `docker compose up -d --build backend` from the project root.
 
 ## AI ticket assistant
 
@@ -333,7 +335,7 @@ npm start
 
 ```env
 PORT=5000
-CLIENT_URL=https://YOUR-FRONTEND-DOMAIN.vercel.app
+CLIENT_URLS=https://YOUR-SYNCBOT-FRONTEND.vercel.app,https://YOUR-NEXORA-DOMAIN.vercel.app
 JWT_SECRET=your-production-random-secret
 MONGO_URI=your-mongodb-atlas-uri
 OPENROUTER_API_KEY=your-openrouter-api-key
@@ -355,9 +357,9 @@ VITE_API_URL=https://YOUR-BACKEND-DOMAIN.onrender.com/api
 ```
 
 5. Deploy the frontend.
-6. Update the backend `CLIENT_URL` with the final Vercel URL.
+6. Put both deployed frontend origins in the backend `CLIENT_URLS`, separated by commas. Keep `CLIENT_URL` if you need to support an existing single origin; the backend accepts both settings.
 
-After changing `CLIENT_URL`, redeploy the backend. Otherwise the browser may block API requests because of CORS.
+After changing either setting, redeploy/restart the backend. Otherwise the browser may block API requests because of CORS. Include only the website origins, without `/api` or a page path.
 
 ## Known limitations
 

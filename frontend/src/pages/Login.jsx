@@ -24,13 +24,13 @@ function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#86c6af] px-4 py-8 transition-colors dark:bg-slate-950">
-      <div className="page-container grid w-full max-w-xl overflow-hidden rounded-2xl border border-green-300 bg-white shadow-2xl transition-colors lg:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 transition-colors dark:bg-slate-950">
+      <div className="page-container grid w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl transition-colors lg:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
         {/* Left Side */}
-        <div className="hidden bg-emerald-800 p-7 text-white lg:flex lg:flex-col lg:justify-between dark:bg-emerald-950">
+        <div className="hidden bg-stone-900 p-8 text-white lg:flex lg:flex-col lg:justify-between dark:bg-stone-800">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-xl font-bold text-emerald-800 dark:bg-emerald-100">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-600 text-xl font-bold text-white dark:bg-orange-500 dark:text-stone-950">
                 S
               </div>
               <h1 className="text-2xl font-bold">SyncBot</h1>
@@ -40,14 +40,14 @@ function Login() {
               <h2 className="text-3xl font-bold leading-tight">
                 Welcome back to smarter customer support.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-emerald-100 dark:text-emerald-200">
+              <p className="mt-4 text-sm leading-6 text-stone-300">
                 Sign in to manage your support requests, real-time conversations, SLAs, and knowledge base inquiries.
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl bg-emerald-900/40 p-4 border border-emerald-700/50">
-            <p className="text-xs leading-5 text-emerald-100">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p className="text-xs leading-5 text-stone-300">
               🤖 SyncBot AI helps triaging issues, auto-generating ticket titles, and grounding answers with Knowledge Base RAG.
             </p>
           </div>

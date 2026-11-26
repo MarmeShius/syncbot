@@ -15,6 +15,32 @@ function getTransporter() {
         return { messageId: "test-simulation" };
       },
     };
+  } else if (process.env.RESEND_API_KEY) {
+    transporter = {
+      sendMail: async (mailOptions) => {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: mailOptions.from,
+            to: mailOptions.to,
+            subject: mailOptions.subject,
+            html: mailOptions.html,
+            text: mailOptions.text,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(
+            `Resend API request failed (${response.status}): ${result.message || response.statusText}`
+          );
+        }
+        return { messageId: result.id, provider: "Resend" };
+      },
+    };
   } else if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
     const port = Number(SMTP_PORT) || 587;
     transporter = nodemailer.createTransport({
@@ -27,7 +53,7 @@ function getTransporter() {
     if (process.env.NODE_ENV === "production") {
       transporter = {
         sendMail: async () => {
-          throw new Error("SMTP is not configured; notification email was not delivered.");
+          throw new Error("No email provider is configured; notification email was not delivered.");
         },
       };
     } else {
@@ -77,7 +103,7 @@ export async function sendEmail({ to, subject, html, text }) {
       console.info(
         isSimulation
           ? "Email was simulated in development; no email was sent."
-          : `Email accepted by SMTP (${result.messageId || "message id unavailable"}).`
+          : `Email accepted by ${result.provider || "SMTP"} (${result.messageId || "message id unavailable"}).`
       );
     }
     return result;

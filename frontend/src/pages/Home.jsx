@@ -1,212 +1,108 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Bot,
-  Check,
-  Clock3,
-  Headset,
-  LifeBuoy,
-  MessageCircle,
-  PackageCheck,
-  ShieldCheck,
-  Sparkles,
-  TicketCheck,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Check, Clock3, Headset, LifeBuoy, MessageCircle, PackageCheck, ShieldCheck, TicketCheck, UsersRound, Zap } from "lucide-react";
 
-const topics = [
-  { label: "An order", icon: PackageCheck, text: "Track a delivery, report a missing parcel, or ask about an order." },
-  { label: "My account", icon: ShieldCheck, text: "Get help with sign-in, profile details, or keeping your account secure." },
-  { label: "Something else", icon: LifeBuoy, text: "Tell us what happened and we’ll help you find the right next step." },
+const tickets = [
+  { initials: "JM", name: "Jordan Miller", subject: "Help with my recent order", priority: "Medium", status: "In progress", tone: "blue", preview: "I can help check the latest update on your request." },
+  { initials: "AL", name: "Alex Lee", subject: "Question about account access", priority: "High", status: "Open", tone: "orange", preview: "Thanks for letting us know. We’re looking into this." },
+  { initials: "SR", name: "Sam Rivera", subject: "Product information request", priority: "Low", status: "Resolved", tone: "green", preview: "Your question has been answered by the support team." },
 ];
-
-const steps = [
-  { number: "01", title: "Tell us what happened", text: "Describe the issue in your own words and add any helpful details.", icon: MessageCircle, color: "mint" },
-  { number: "02", title: "We get it to the right place", text: "Your request is organized, prioritized, and routed to the support team.", icon: Zap, color: "peach" },
-  { number: "03", title: "Get a clear response", text: "Follow the conversation and updates from your customer portal.", icon: TicketCheck, color: "blue" },
-];
-
 const features = [
-  { title: "A clear place for every request", text: "Keep your support conversations and ticket updates together in one portal.", icon: TicketCheck },
-  { title: "Helpful AI assistance", text: "AI tools can help organize requests and answer questions using available support information.", icon: Sparkles },
-  { title: "People stay in the loop", text: "Customers and agents can follow replies and ticket progress as it changes.", icon: MessageCircle },
+  { title: "Ticket management", text: "Keep customer requests organized from the first message through resolution.", icon: TicketCheck },
+  { title: "Customer communication", text: "Keep replies, attachments, and updates together in the ticket conversation.", icon: MessageCircle },
+  { title: "Support operations", text: "Give agents and administrators a clear view of the work that needs attention.", icon: UsersRound },
+  { title: "Request tracking", text: "Let customers follow ticket status and see responses in their portal.", icon: PackageCheck },
+];
+const steps = [
+  { title: "A customer submits a request", text: "Customers describe the issue and include the details the team needs.", icon: MessageCircle },
+  { title: "The support team responds", text: "Agents review the ticket, communicate, and keep its status current.", icon: Headset },
+  { title: "The customer follows progress", text: "Replies and resolution updates stay connected to the request.", icon: Check },
 ];
 
 function Home() {
-  const [selectedTopic, setSelectedTopic] = useState(0);
-  const [topicRotationPaused, setTopicRotationPaused] = useState(false);
-  const TopicIcon = topics[selectedTopic].icon;
-
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const timer = window.setInterval(() => {
-      if (!topicRotationPaused) {
-        setSelectedTopic((current) => (current + 1) % topics.length);
-      }
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, [topicRotationPaused]);
-
-  return (
-    <main className="overflow-hidden bg-[#86c6af] text-slate-900 transition-colors dark:bg-slate-950 dark:text-white">
-      <section className="home-hero home-hero-home relative isolate overflow-hidden bg-[#eaf7f0] dark:bg-slate-950">
-        <div className="hero-orb hero-orb-one" />
-        <div className="hero-orb hero-orb-two" />
-        <div className="landing-container relative z-10 grid items-center gap-12 py-14 sm:py-20 lg:min-h-[650px] lg:grid-cols-[1fr_0.94fr] lg:gap-8 lg:py-24">
-          <div className="home-reveal">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-sm font-semibold text-emerald-800 shadow-sm dark:border-emerald-900 dark:bg-slate-900/80 dark:text-emerald-300">
-              <span className="relative flex h-2.5 w-2.5"><span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
-              Customer Support Portal
-            </div>
-
-            <p className="mt-8 text-sm font-bold uppercase tracking-[0.18em] text-emerald-800 dark:text-emerald-300">We’re here to help</p>
-            <h1 className="mt-3 max-w-2xl text-5xl font-black leading-[1.02] tracking-[-0.055em] text-slate-950 sm:text-6xl xl:text-7xl dark:text-white">
-              How can we <span className="text-emerald-700 dark:text-emerald-400">help you</span> today?
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600 sm:text-xl dark:text-slate-300">
-              Get support without the runaround. Tell us what you need, follow your request, and get a thoughtful response from the team.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/register" className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 py-4 font-bold text-white shadow-lg shadow-emerald-900/15 transition duration-300 hover:-translate-y-1 hover:bg-emerald-800 hover:shadow-xl dark:bg-emerald-600 dark:hover:bg-emerald-500">
-                Get support <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link to="/about" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-6 py-4 font-bold text-slate-700 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:text-emerald-300">
-                Get to know us <ArrowRight size={17} />
-              </Link>
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-600 dark:text-slate-400">
-              {["One place for your tickets", "Real-time updates", "Friendly human support"].map((item) => (
-                <span key={item} className="inline-flex items-center gap-1.5"><Check size={15} className="text-emerald-600 dark:text-emerald-400" />{item}</span>
-              ))}
-            </div>
+  return <main className="overflow-hidden bg-white text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <section className="relative border-b border-slate-200 bg-[#fffaf5] dark:border-stone-800 dark:bg-stone-900">
+      <div className="landing-container grid items-center gap-12 py-16 sm:py-20 lg:min-h-[650px] lg:grid-cols-[.88fr_1.12fr] lg:gap-14 lg:py-24">
+        <div className="home-reveal">
+          <span className="section-kicker">Customer support platform</span>
+          <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-.045em] text-stone-950 sm:text-5xl xl:text-6xl dark:text-stone-50">Customer support, <span className="text-orange-700 dark:text-orange-400">without the complexity.</span></h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-stone-300">Manage customer requests, organize support tickets, and keep every conversation connected with SyncBot.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-700 px-5 font-semibold text-white transition hover:bg-orange-800 dark:bg-orange-500 dark:text-stone-950 dark:hover:bg-orange-400">Get started <ArrowRight size={17} /></Link>
+            <Link to="/about" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 font-semibold text-stone-800 transition hover:border-orange-300 hover:bg-orange-50 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800">Learn more <ArrowRight size={17} /></Link>
           </div>
-
-          <SupportScene
-            selectedTopic={selectedTopic}
-            onSelect={setSelectedTopic}
-            TopicIcon={TopicIcon}
-            setTopicRotationPaused={setTopicRotationPaused}
-          />
+          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-slate-600 dark:text-stone-300">{["Organized tickets", "Easy communication", "Request tracking"].map((item) => <span key={item} className="inline-flex items-center gap-2"><Check size={16} className="text-orange-700 dark:text-orange-400" />{item}</span>)}</div>
         </div>
-      </section>
+        <SupportIllustration />
+      </div>
+    </section>
 
-      <section className="relative py-20 sm:py-24">
-        <div className="landing-container">
-          <div className="home-reveal mx-auto max-w-2xl text-center">
-            <span className="section-kicker">A simple path to help</span>
-            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">From “I need help” to “we’ve got this.”</h2>
-            <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-400">A calmer support experience, from the first message through the final update.</p>
-          </div>
-          <div className="relative mt-12 grid gap-5 md:grid-cols-3">
-            <div className="step-connector absolute left-[17%] right-[17%] top-12 hidden h-px md:block" />
-            {steps.map(({ number, title, text, icon: Icon, color }, index) => (
-              <article key={number} className={`home-reveal group relative rounded-[1.75rem] border border-slate-200/80 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900`} style={{ animationDelay: `${index * 120}ms` }}>
-                <div className={`step-icon step-icon-${color} relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl transition duration-300 group-hover:rotate-[-5deg] group-hover:scale-110`}><Icon size={27} strokeWidth={1.8} /></div>
-                <p className="mt-6 text-xs font-black tracking-[0.18em] text-emerald-700 dark:text-emerald-400">STEP {number}</p>
-                <h3 className="mt-2 text-xl font-extrabold">{title}</h3>
-                <p className="mt-3 leading-7 text-slate-600 dark:text-slate-400">{text}</p>
-                <div className="mt-6 h-1 w-10 rounded-full bg-emerald-200 transition-all duration-300 group-hover:w-20 group-hover:bg-emerald-500 dark:bg-emerald-950" />
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+    <section className="border-b border-slate-200 bg-white py-14 dark:border-stone-800 dark:bg-stone-950 sm:py-16">
+      <div className="landing-container grid items-center gap-8 lg:grid-cols-[.7fr_1.3fr]">
+        <div><span className="section-kicker">A clearer support workflow</span><h2 className="mt-4 text-3xl font-semibold tracking-tight">See every request in context.</h2><p className="mt-3 leading-7 text-slate-600 dark:text-stone-300">Tickets, customer details, priorities, and replies stay together for the support team.</p></div>
+        <TicketPreview />
+      </div>
+    </section>
 
-      <section className="relative overflow-hidden bg-[#eef7f2] py-20 sm:py-24 dark:bg-slate-900/70">
-        <div className="landing-container grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr]">
-          <div className="home-reveal">
-            <span className="section-kicker">Support that works together</span>
-            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Less chasing updates. More getting things sorted.</h2>
-            <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">SyncBot brings customer requests and support conversations into one connected workflow, so everyone can see what needs attention.</p>
-            <Link to="/about" className="group mt-7 inline-flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300">See how SyncBot works <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {features.map(({ title, text, icon: Icon }, index) => (
-              <article key={title} className="home-reveal group rounded-3xl border border-white bg-white/90 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-950" style={{ animationDelay: `${index * 100}ms` }}>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 dark:bg-emerald-950 dark:text-emerald-300"><Icon size={22} /></div>
-                <h3 className="mt-5 font-extrabold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{text}</p>
-              </article>
-            ))}
-            <div className="home-reveal flex items-center gap-4 rounded-3xl bg-emerald-800 p-6 text-white shadow-lg sm:col-span-2 dark:bg-emerald-950" style={{ animationDelay: "260ms" }}>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15"><Headset size={24} /></div>
-              <p className="text-sm font-semibold leading-6 text-emerald-50">A good support experience starts with listening—and keeps you informed along the way.</p>
-              <Sparkles className="ml-auto hidden shrink-0 text-emerald-200 sm:block" size={22} />
-            </div>
-          </div>
-        </div>
-      </section>
+    <section className="py-16 sm:py-20">
+      <div className="landing-container">
+        <div className="max-w-xl"><span className="section-kicker">Built for everyday support</span><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Everything stays connected.</h2><p className="mt-3 leading-7 text-slate-600 dark:text-stone-300">A clear, consistent workflow for customers, support agents, and administrators.</p></div>
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map(({ title, text, icon: Icon }) => <article key={title} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-stone-700 dark:bg-stone-900"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-800 dark:bg-stone-800 dark:text-orange-300"><Icon size={20} strokeWidth={1.8} /></span><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-stone-300">{text}</p></article>)}</div>
+      </div>
+    </section>
 
-      <section className="relative overflow-hidden px-4 py-20 sm:py-24">
-        <div className="home-reveal landing-container relative overflow-hidden rounded-[2rem] bg-[#123d32] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-          <div className="cta-glow" />
-          <div className="relative z-10 mx-auto max-w-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-emerald-200"><Headset size={27} /></div>
-            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-emerald-200">Whenever you’re ready</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Let’s make your next step easier.</h2>
-            <p className="mx-auto mt-4 max-w-xl leading-7 text-emerald-50/80">Create an account to submit a request and keep all your support updates in one place.</p>
-            <Link to="/register" className="group mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-extrabold text-emerald-900 transition hover:-translate-y-1 hover:bg-emerald-50">Create an account <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+    <section className="border-y border-slate-200 bg-slate-50 py-16 dark:border-stone-800 dark:bg-stone-900/70 sm:py-20">
+      <div className="landing-container"><div className="mx-auto max-w-2xl text-center"><span className="section-kicker">How it works</span><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A straightforward path to resolution.</h2></div>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">{steps.map(({ title, text, icon: Icon }, index) => <article key={title} className="rounded-xl border border-slate-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-900"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-800 dark:bg-stone-800 dark:text-orange-300"><Icon size={20} /></span><p className="mt-5 text-xs font-semibold uppercase tracking-wider text-orange-800 dark:text-orange-300">Step 0{index + 1}</p><h3 className="mt-2 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-stone-300">{text}</p></article>)}</div>
+      </div>
+    </section>
+
+    <section className="px-4 py-16 sm:py-20"><div className="landing-container rounded-2xl bg-stone-900 px-6 py-12 text-center text-white dark:bg-stone-800 sm:px-12 sm:py-14"><span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-orange-300"><LifeBuoy size={22} /></span><h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Ready to improve your customer support?</h2><p className="mx-auto mt-3 max-w-xl leading-7 text-stone-300">Create an account to submit requests and keep support updates in one place.</p><Link to="/register" className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 font-semibold text-white transition hover:bg-orange-500">Register now <ArrowRight size={17} /></Link></div></section>
+  </main>;
 }
 
-function SupportScene({ selectedTopic, onSelect, TopicIcon, setTopicRotationPaused }) {
-  return (
-    <div
-      className="home-reveal home-reveal-late relative mx-auto w-full max-w-[590px]"
-      aria-label="Interactive support preview"
-      onMouseEnter={() => setTopicRotationPaused(true)}
-      onMouseLeave={() => setTopicRotationPaused(false)}
-      onFocusCapture={() => setTopicRotationPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setTopicRotationPaused(false);
-      }}
-    >
-      <div className="scene-halo" />
-      <div className="scene-card relative rounded-[2rem] border border-white/80 bg-white/80 p-3 shadow-[0_28px_90px_-35px_rgba(14,116,82,.45)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/85">
-        <div className="overflow-hidden rounded-[1.5rem] bg-[#f8fbf9] dark:bg-slate-950">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-            <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white"><Headset size={21} /></div><div><p className="text-sm font-extrabold">SyncBot Support</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Here to help</p></div></div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Support portal</span>
-          </div>
-          <div className="p-5 sm:p-7">
-            <div className="mb-5 flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9ead8] text-emerald-900"><Bot size={18} /></div>
-              <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm leading-6 text-slate-700 shadow-sm dark:bg-slate-900 dark:text-slate-200">Hi! What can we help you with today?</div>
-            </div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Choose a topic to get started</p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Common support topics">
-              {topics.map(({ label }, index) => (
-                <button key={label} type="button" aria-pressed={selectedTopic === index} onClick={() => onSelect(index)} className={`rounded-full border px-3.5 py-2 text-xs font-bold transition duration-200 hover:-translate-y-0.5 ${selectedTopic === index ? "border-emerald-700 bg-emerald-700 text-white shadow-md shadow-emerald-900/15" : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-800"}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div key={selectedTopic} className="topic-response mt-4 flex min-h-[96px] items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/80 p-4 dark:border-emerald-950 dark:bg-emerald-950/35">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-800 shadow-sm dark:bg-slate-900 dark:text-emerald-300"><TopicIcon size={18} /></span>
-              <div><p className="text-xs font-extrabold text-emerald-950 dark:text-emerald-200">We can help with that</p><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{topics[selectedTopic].text}</p></div>
-            </div>
-            <div className="mt-3 flex items-center gap-2" aria-hidden="true">
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div key={selectedTopic} className="topic-progress h-full rounded-full bg-emerald-500" /></div>
-              <span className="text-[10px] font-medium text-slate-400">Explore topics</span>
-            </div>
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-              <span className="text-xs text-slate-500 dark:text-slate-400">Your support, all in one place</span>
-              <Link to="/register" aria-label="Create an account to get support" className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white transition hover:scale-105 hover:bg-emerald-800"><ArrowRight size={18} /></Link>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="scene-float scene-float-top absolute -right-3 top-10 hidden rounded-2xl border border-white bg-white px-4 py-3 shadow-xl sm:block dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"><Clock3 size={17} /></span><div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Status</p><p className="text-xs font-extrabold">In progress</p></div></div></div>
-      <div className="scene-float scene-float-bottom absolute -bottom-5 -left-4 hidden rounded-2xl border border-white bg-white px-4 py-3 shadow-xl sm:block dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><Check size={17} /></span><div><p className="text-xs font-extrabold">You’re in the loop</p><p className="text-[10px] text-slate-500 dark:text-slate-400">Updates stay with your ticket</p></div></div></div>
-    </div>
-  );
+function TicketPreview() {
+  return <div className="home-reveal home-reveal-late min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_20px_60px_-36px_rgba(41,37,36,.35)] dark:border-stone-700 dark:bg-stone-900">
+    <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-orange-600 px-4 py-3 text-white sm:px-5"><div className="flex items-center gap-2"><Headset size={18} /><span className="text-sm font-semibold">Support inbox</span></div><span className="rounded-md bg-white/15 px-2.5 py-1 text-xs">All tickets</span></div>
+    <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-stone-700 sm:px-5"><div><p className="text-sm font-semibold">Recent requests</p><p className="mt-0.5 text-xs text-slate-500 dark:text-stone-400">Customer conversations in one place</p></div><span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-stone-400"><span className="h-2 w-2 rounded-full bg-green-500" />Updated</span></div>
+    <div className="divide-y divide-slate-100 dark:divide-stone-800">{tickets.map((ticket) => <div key={ticket.initials} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-4 sm:px-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600 dark:bg-stone-800 dark:text-stone-300">{ticket.initials}</span><div className="min-w-0"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-sm font-semibold">{ticket.subject}</span><span className="text-xs text-slate-500 dark:text-stone-400">{ticket.name}</span></div><p className="mt-1 truncate text-xs text-slate-500 dark:text-stone-400">{ticket.preview}</p></div><div className="hidden items-end gap-2 sm:flex sm:flex-col"><span className={`rounded-md px-2 py-1 text-[11px] font-medium ${ticket.tone === "orange" ? "bg-orange-50 text-orange-800 dark:bg-orange-950 dark:text-orange-300" : ticket.tone === "green" ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" : "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"}`}>{ticket.status}</span><span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-stone-400"><Zap size={12} />{ticket.priority}</span></div></div>)}</div>
+    <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-stone-700 dark:bg-stone-950"><span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-stone-400"><Clock3 size={14} />Ticket activity</span><span className="text-xs font-medium text-orange-800 dark:text-orange-300">View conversations <ArrowRight className="ml-1 inline" size={13} /></span></div>
+  </div>;
+}
+
+function SupportIllustration() {
+  return <div className="home-reveal home-reveal-late relative mx-auto w-full max-w-[540px] rounded-2xl bg-orange-100/70 p-4 dark:bg-stone-800 sm:p-7" role="img" aria-label="Illustration of a customer speaking with a support agent">
+    <div className="absolute right-7 top-8 h-40 w-40 rounded-full bg-orange-200/80 dark:bg-stone-700 sm:h-56 sm:w-56" />
+    <div className="absolute bottom-6 left-6 h-28 w-28 rounded-full bg-amber-200/70 dark:bg-stone-700 sm:h-36 sm:w-36" />
+    <svg viewBox="0 0 520 390" className="relative z-10 mx-auto w-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="262" cy="354" rx="195" ry="16" fill="#b45309" fillOpacity=".12" />
+      <rect x="81" y="49" width="138" height="132" rx="12" fill="#fff" stroke="#ea580c" strokeWidth="4" />
+      <rect x="81" y="49" width="138" height="20" rx="10" fill="#f97316" />
+      <rect x="96" y="83" width="108" height="82" rx="8" fill="#fff7ed" />
+      <circle cx="151" cy="112" r="25" fill="#f3c7a6" />
+      <path d="M126 110c1-19 11-30 26-30 15 0 24 12 25 29-9-6-17-9-26-9-10 0-18 3-25 10Z" fill="#292524" />
+      <path d="M119 164c3-22 15-35 32-35s29 13 32 35h-64Z" fill="#ea580c" />
+      <path d="M336 176c0-41 29-72 68-72s69 31 69 72v86H336v-86Z" fill="#fb923c" />
+      <circle cx="402" cy="170" r="40" fill="#e9b996" />
+      <path d="M362 168c1-29 16-46 41-46 24 0 38 17 40 43-13-8-25-12-41-12-16 0-28 4-40 15Z" fill="#292524" />
+      <path d="M389 176h.1m26 0h.1" stroke="#57534e" strokeWidth="4" strokeLinecap="round" />
+      <path d="M393 191c5 5 13 5 18 0" stroke="#9a5b4b" strokeWidth="3" strokeLinecap="round" />
+      <path d="M365 217c9-16 21-24 38-24s31 8 39 24l20 107H347l18-107Z" fill="#292524" />
+      <path d="m386 202 16 20 17-20" fill="#fff7ed" />
+      <path d="m375 253-23 68m79-68 15 68" stroke="#e9b996" strokeWidth="14" strokeLinecap="round" />
+      <rect x="268" y="254" width="190" height="13" rx="6" fill="#b45309" />
+      <path d="M282 267v70m157-70v70" stroke="#9a4307" strokeWidth="9" strokeLinecap="round" />
+      <path d="M322 251h80l-10-55h-60l-10 55Z" fill="#292524" />
+      <rect x="328" y="202" width="68" height="45" rx="4" fill="#dbeafe" />
+      <path d="M245 105h49a8 8 0 0 1 8 8v29a8 8 0 0 1-8 8h-26l-15 13v-13h-8a8 8 0 0 1-8-8v-29a8 8 0 0 1 8-8Z" fill="#fff" />
+      <path d="M258 121h28m-28 11h19" stroke="#ea580c" strokeWidth="4" strokeLinecap="round" />
+      <path d="M62 228c16-5 29-1 38 13m-28-32c13-2 23 2 30 11" stroke="#ea580c" strokeWidth="8" strokeLinecap="round" />
+      <path d="M183 315c-7-18-7-37 1-57m0 57c-15-13-24-28-28-46m28 46c13-13 20-29 22-48" stroke="#b45309" strokeWidth="8" strokeLinecap="round" />
+      <path d="M164 315h40l-4 35h-32l-4-35Z" fill="#f97316" />
+      <path d="M315 89h.1" stroke="#b45309" strokeWidth="17" strokeLinecap="round" />
+      <path d="M279 72h.1" stroke="#b45309" strokeWidth="12" strokeLinecap="round" />
+      <circle cx="470" cy="103" r="18" fill="#fff7ed" /><path d="m470 93 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#b45309" />
+    </svg>
+  </div>;
 }
 
 export default Home;

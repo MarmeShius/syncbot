@@ -33,11 +33,11 @@ function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#86c6af] px-4 py-8 transition-colors dark:bg-slate-950">
-      <div className="page-container w-full max-w-xl rounded-2xl border border-green-300 bg-white p-6 shadow-2xl transition-colors sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 transition-colors dark:bg-slate-950">
+      <div className="page-container w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl transition-colors sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         {/* Header */}
         <div className="mx-auto mb-6 max-w-md text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-xl font-bold text-white shadow-md">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-orange-700 text-xl font-bold text-white shadow-sm dark:bg-orange-500 dark:text-stone-950">
             S
           </div>
 

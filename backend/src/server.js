@@ -55,6 +55,12 @@ const categories = ["Technical Issue", "Billing", "Account", "Product", "General
 const statuses = ["Open", "In Progress", "Waiting for Customer", "Resolved", "Closed"];
 const priorities = ["Low", "Medium", "High", "Critical"];
 
+// Guest Nexora chat is intentionally separate from the authenticated SyncBot
+// assistant, which can use the private support Knowledge Base.
+const guestChatRequests = new Map();
+const GUEST_CHAT_WINDOW_MS = 15 * 60 * 1000;
+const GUEST_CHAT_MAX_REQUESTS = 20;
+
 const memory = {
   users: [],
   tickets: [],
@@ -65,8 +71,11 @@ const memory = {
 
 const allowedOrigins = [
   process.env.CLIENT_URL,
+  ...(process.env.CLIENT_URLS || "").split(","),
   "http://localhost:5173",
-].filter(Boolean);
+  "http://127.0.0.1:5173",
+  "http://localhost:5174", 
+].map((origin) => origin.trim().replace(/\/+$/, "")).filter(Boolean);
 
 const io = new Server(server, {
   cors: {
@@ -429,6 +438,57 @@ function broadcastTicketUpdate(event, ticket, payload = {}) {
 /* ---------------------- ROUTES ---------------------- */
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "syncbot-api" }));
+
+app.post("/api/ai/guest-chat", async (req, res) => {
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!message) return sendError(res, 400, "Message cannot be empty.");
+  if (message.length > 1000) return sendError(res, 400, "Message is too long.");
+
+  const now = Date.now();
+  const address = req.ip || req.socket.remoteAddress || "unknown";
+  let record = guestChatRequests.get(address);
+  if (!record || now - record.startedAt >= GUEST_CHAT_WINDOW_MS) {
+    if (!record && guestChatRequests.size >= 10000) {
+      for (const [key, value] of guestChatRequests) {
+        if (now - value.startedAt >= GUEST_CHAT_WINDOW_MS) guestChatRequests.delete(key);
+      }
+      if (guestChatRequests.size >= 10000) {
+        return sendError(res, 503, "Guest chat is temporarily busy. Please try again shortly.");
+      }
+    }
+    record = { startedAt: now, count: 0 };
+    guestChatRequests.set(address, record);
+  }
+  if (record.count >= GUEST_CHAT_MAX_REQUESTS) {
+    res.set("Retry-After", String(Math.ceil((record.startedAt + GUEST_CHAT_WINDOW_MS - now) / 1000)));
+    return sendError(res, 429, "You have reached the guest chat limit. Please try again in a little while.");
+  }
+  record.count += 1;
+  if (guestChatRequests.size > 10000) {
+    for (const [key, value] of guestChatRequests) {
+      if (now - value.startedAt >= GUEST_CHAT_WINDOW_MS) guestChatRequests.delete(key);
+    }
+  }
+
+  if (!process.env.OPENROUTER_API_KEY) {
+    return sendError(res, 503, "The virtual assistant is temporarily unavailable. Please contact eng.maryamshah@gmail.com.");
+  }
+
+  try {
+    const reply = await generateOpenRouterText({
+      systemPrompt: "You are SyncBot, the public virtual assistant for Nexora Technologies, based in Faisalabad, Pakistan. Confirmed company facts: Nexora builds thoughtful digital products and software; services include product strategy and design, web and mobile development, custom software, cloud and technology foundations, and ongoing product engineering; it works across finance, healthcare, education, commerce, logistics, and enterprise technology. Contact: eng.maryamshah@gmail.com, 03035862728, Faisalabad, Pakistan (by appointment). Answer general software support questions using reliable general knowledge, and distinguish them from confirmed company-specific information. Keep the answer professional and as detailed as the question needs; don't omit useful details just to make it shorter. Use paragraphs for explanations, and when presenting multiple items, put each item on its own Markdown bullet line. Put office location, email, and phone details on separate lines, one item per line. Use bold emphasis for important labels, email addresses, and phone numbers. Use a few relevant emojis only where they help highlight important details, such as a location pin for the office; avoid decorating every sentence. The interface adds email and phone icons automatically, so don't add extra icons beside them. Do not guess or invent company facts, pricing, guarantees, policies, client names, or availability. If you don't have verified information, say so and suggest contacting Nexora. Do not claim access to customer accounts, private tickets, internal systems, or confidential information. For account-specific support or ticket management, explain that the visitor should sign in and create a support ticket.",
+      userPrompt: message,
+      temperature: 0.3,
+      maxTokens: 500,
+      timeoutMs: 20000,
+    });
+    if (!reply) return sendError(res, 503, "The virtual assistant is temporarily unavailable. Please try again shortly.");
+    return res.json({ reply, mode: "guest-ai", sources: [] });
+  } catch (error) {
+    console.error("Guest Nexora chat failed:", error.message);
+    return sendError(res, 502, "The virtual assistant is temporarily unavailable. Please try again shortly.");
+  }
+});
 
 // AUTH
 app.post("/api/auth/register", async (req, res) => {
